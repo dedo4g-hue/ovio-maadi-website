@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ovio Maadi | أوفيو المعادي — فنون المخبوزات والطهي الأوروبي</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Three.js for 3D Culinary Interactive Scene -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Font Awesome & Phosphor Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts: Arabic Luxury (Cairo & Tajawal) + European Serif (Cormorant Garamond & Playfair Display) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ovio: {
+                            black: '#0E0E0E',
+                            charcoal: '#161615',
+                            champagne: '#D4AF37',
+                            champagneLight: '#E8D399',
+                            cream: '#F8F5F0',
+                            creamDark: '#EDE7DC',
+                            olive: '#3B4A38',
+                            oliveDark: '#263124',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Tajawal', 'Cairo', 'sans-serif'],
+                        heading: ['Cairo', 'sans-serif'],
+                        serifEn: ['Cormorant Garamond', 'Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0E0E0E;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3B4A38;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4AF37;
+        }
+
+        /* 3D Perspective & Card Tilt Utilities */
+        .perspective-container {
+            perspective: 1200px;
+        }
+        .tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.4s ease;
+        }
+        .tilt-card-inner {
+            transform: translateZ(28px);
+        }
+
+        /* Subtle Floating Animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-14px) rotate(1.5deg); }
+        }
+        .animate-float {
+            animation: floatSlow 6s ease-in-out infinite;
+        }
+
+        /* Reveal on Scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Gold Shimmer Text */
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA8220 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Custom Date/Time Picker Styling for Dark Inputs */
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.8) sepia(0.5) saturate(3) hue-rotate(10deg);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-ovio-black text-ovio-cream font-sans antialiased overflow-x-hidden selection:bg-ovio-champagne selection:text-ovio-black">
+
+    <!-- ===================================================================== -->
+    <!-- NAVIGATION BAR (Sticky Glassmorphic Header)                           -->
+    <!-- ===================================================================== -->
+    <header id="navbar" class="fixed top-0 inset-x-0 z-50 transition-all duration-500 py-4 px-4 sm:px-8 lg:px-14">
+        <div class="max-w-7xl mx-auto flex items-center justify-between rounded-2xl px-5 py-3 transition-all duration-500" id="nav-container">
+            
+            <!-- Brand Logo -->
+            <a href="#hero" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-full border border-ovio-champagne/60 flex items-center justify-center bg-ovio-black/60 group-hover:border-ovio-champagne transition-colors">
+                    <span class="font-serifEn text-xl font-bold text-ovio-champagne tracking-wider">O</span>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-serifEn text-2xl font-bold tracking-[0.22em] text-ovio-cream leading-none">OVIO</span>
+                    <span class="text-[11px] text-ovio-champagne tracking-widest mt-1 font-medium">MAADI • المعادي</span>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-ovio-cream/85">
+                <a href="#about" class="hover:text-ovio-champagne transition-colors py-1">قصتنا</a>
+                <a href="#menu" class="hover:text-ovio-champagne transition-colors py-1">قائمة الطعام</a>
+                <a href="#signatures" class="hover:text-ovio-champagne transition-colors py-1">الأطباق المميزة</a>
+                <a href="#gallery" class="hover:text-ovio-champagne transition-colors py-1">معرض الصور</a>
+                <a href="#location" class="hover:text-ovio-champagne transition-colors py-1">الموقع</a>
+                <a href="#contact" class="hover:text-ovio-champagne transition-colors py-1">تواصل معنا</a>
+            </nav>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-3">
+                <a href="#reservation" class="hidden sm:inline-flex items-center gap-2 bg-ovio-champagne text-ovio-black hover:bg-ovio-champagneLight font-heading font-bold text-xs sm:text-sm px-5 py-2.5 rounded-full transition-all shadow-lg shadow-ovio-champagne/20 hover:scale-105">
+                    <span>احجز طاولتك</span>
+                    <i class="fa-solid fa-arrow-left text-xs"></i>
+                </a>
+
+                <!-- Mobile Menu Toggle -->
+                <button id="mobile-menu-btn" aria-label="القائمة" class="lg:hidden w-11 h-11 rounded-full border border-ovio-champagne/30 flex items-center justify-center text-ovio-cream hover:border-ovio-champagne hover:text-ovio-champagne transition-colors">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Slide-Down Drawer -->
+        <div id="mobile-menu" class="hidden lg:hidden mt-3 mx-auto max-w-7xl rounded-2xl bg-ovio-charcoal/95 backdrop-blur-xl border border-ovio-champagne/20 p-6 shadow-2xl">
+            <div class="flex flex-col space-y-4 text-center font-medium text-base">
+                <a href="#about" class="mobile-link py-2 text-ovio-cream hover:text-ovio-champagne transition-colors">قصة أوفيو وهويته</a>
+                <a href="#menu" class="mobile-link py-2 text-ovio-cream hover:text-ovio-champagne transition-colors">قائمة الطعام والأسعار</a>
+                <a href="#signatures" class="mobile-link py-2 text-ovio-cream hover:text-ovio-champagne transition-colors">أشهر الأطباق والحلويات</a>
+                <a href="#gallery" class="mobile-link py-2 text-ovio-cream hover:text-ovio-champagne transition-colors">معرض الصور</a>
+                <a href="#location" class="mobile-link py-2 text-ovio-cream hover:text-ovio-champagne transition-colors">موقعنا في المعادي</a>
+                <a href="#contact" class="mobile-link py-2 text-ovio-cream hover:text-ovio-champagne transition-colors">معلومات التواصل</a>
+                <div class="pt-3 border-t border-white/10">
+                    <a href="#reservation" class="mobile-link block w-full bg-ovio-champagne text-ovio-black font-heading font-bold py-3 rounded-xl shadow-md">
+                        احجز طاولتك الآن
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 1. HERO SECTION (3D Culinary Showcase + Giant Dish + Luxury Intro)    -->
+    <!-- ===================================================================== -->
+    <section id="hero" class="relative min-h-screen flex items-center pt-28 pb-16 lg:py-24 overflow-hidden bg-ovio-black">
+        
+        <!-- Interactive 3D Three.js Canvas Background (Floating Golden Rings & Culinary Particles) -->
+        <div id="hero-3d-canvas" class="absolute inset-0 z-0 pointer-events-auto opacity-85"></div>
+
+        <!-- Ambient Radial Glows -->
+        <div class="absolute top-1/4 -right-24 w-96 h-96 bg-ovio-olive/30 rounded-full blur-[130px] pointer-events-none"></div>
+        <div class="absolute bottom-10 -left-24 w-96 h-96 bg-ovio-champagne/15 rounded-full blur-[140px] pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 lg:px-14 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <!-- Right Column: Editorial Typography & CTAs -->
+            <div class="lg:col-span-6 text-right space-y-6">
+                <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-ovio-olive/40 border border-ovio-champagne/30 backdrop-blur-md">
+                    <span class="w-2 h-2 rounded-full bg-ovio-champagne animate-pulse"></span>
+                    <span class="text-xs sm:text-sm text-ovio-champagneLight tracking-wide font-medium">أصالة المخبز الأوروبي في قلب المعادي</span>
+                </div>
+
+                <h1 class="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-ovio-cream">
+                    حيث تلتقي <span class="gold-gradient-text">فنون الطهي</span> بعبق المخبوزات الطازجة
+                </h1>
+
+                <p class="font-serifEn italic text-xl sm:text-2xl text-ovio-champagne/90 tracking-wide" dir="ltr">
+                    “Artisanal European Bistro & Patisserie — Maadi”
+                </p>
+
+                <p class="text-ovio-cream/75 text-base sm:text-lg leading-relaxed max-w-xl">
+                    في <strong class="text-ovio-cream">Ovio Maadi</strong>، نصنع كل صباح تجربة حسية متكاملة؛ من الكرواسون الفرنسي الذهبي المخبوز بالزبدة الفاخرة، إلى أطباق الإفطار والغداء الأوروبية المعاصرة وسط أجواء هادئة تليق بذائقتك.
+                </p>
+
+                <!-- Hero CTAs -->
+                <div class="flex flex-wrap items-center gap-4 pt-2">
+                    <a href="#reservation" class="inline-flex items-center justify-center gap-3 bg-ovio-champagne hover:bg-ovio-champagneLight text-ovio-black font-heading font-bold px-8 py-4 rounded-full text-base transition-all duration-300 shadow-xl shadow-ovio-champagne/25 hover:-translate-y-1">
+                        <span>احجز طاولتك الآن</span>
+                        <i class="fa-regular fa-calendar-check"></i>
+                    </a>
+                    <a href="#menu" class="inline-flex items-center justify-center gap-3 bg-white/5 hover:bg-ovio-olive/50 text-ovio-cream border border-ovio-champagne/40 hover:border-ovio-champagne font-heading font-semibold px-8 py-4 rounded-full text-base backdrop-blur-md transition-all duration-300">
+                        <span>استكشف القائمة</span>
+                        <i class="fa-solid fa-utensils text-ovio-champagne text-sm"></i>
+                    </a>
+                </div>
+
+                <!-- Quick Trust Metrics -->
+                <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/10 max-w-lg">
+                    <div>
+                        <p class="font-serifEn text-2xl sm:text-3xl font-bold text-ovio-champagne">8 AM - 12 AM</p>
+                        <p class="text-xs text-ovio-cream/65 mt-0.5">يوميًا من الصباح للمنتصف</p>
+                    </div>
+                    <div>
+                        <p class="font-serifEn text-2xl sm:text-3xl font-bold text-ovio-champagne">100%</p>
+                        <p class="text-xs text-ovio-cream/65 mt-0.5">مخبوزات طازجة يوميًا</p>
+                    </div>
+                    <div>
+                        <p class="font-serifEn text-2xl sm:text-3xl font-bold text-ovio-champagne">Maadi</p>
+                        <p class="text-xs text-ovio-cream/65 mt-0.5">11 شارع 18، المعادي</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Left Column: Giant 3D Interactive Dish Showcase -->
+            <div class="lg:col-span-6 perspective-container flex justify-center">
+                <div id="hero-dish-card" class="tilt-card relative w-full max-w-lg aspect-square rounded-[2.5rem] p-4 sm:p-6 bg-gradient-to-br from-ovio-charcoal/90 via-ovio-oliveDark/40 to-ovio-black/90 border border-ovio-champagne/30 shadow-[0_30px_90px_rgba(0,0,0,0.85)] backdrop-blur-xl">
+                    
+                    <!-- Decorative Corner Frame -->
+                    <div class="absolute inset-3 rounded-[2rem] border border-ovio-champagne/15 pointer-events-none"></div>
+
+                    <!-- Giant Gourmet Food Image with Floating 3D Effect -->
+                    <div class="relative w-full h-full rounded-[1.8rem] overflow-hidden group">
+                        <img 
+                            src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1200&q=85" 
+                            onerror="this.src='https://placehold.co/900x900/161615/D4AF37?text=Ovio+Artisanal+Bakery'"
+                            alt="مخبوزات وأطباق أوفيو المعادي الفاخرة" 
+                            class="w-full h-full object-cover object-center scale-105 group-hover:scale-110 transition-transform duration-700"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-ovio-black/85 via-ovio-black/20 to-transparent"></div>
+                        
+                        <!-- Floating 3D Badge Top Right -->
+                        <div class="tilt-card-inner absolute top-5 right-5 bg-ovio-black/80 backdrop-blur-md border border-ovio-champagne/40 px-4 py-2.5 rounded-2xl shadow-xl animate-float">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-xl">🥐</span>
+                                <div>
+                                    <p class="text-xs font-bold text-ovio-champagne">French Butter Croissant</p>
+                                    <p class="text-[11px] text-ovio-cream/75">يُخبز كل صباح في أفراننا</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Floating 3D Dish Info Bottom -->
+                        <div class="tilt-card-inner absolute bottom-5 inset-x-5 bg-ovio-cream/95 text-ovio-black p-4 sm:p-5 rounded-2xl shadow-2xl flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] uppercase tracking-wider font-bold text-ovio-olive">اختيار الشيف اليوم</span>
+                                <h3 class="font-heading font-bold text-base sm:text-lg text-ovio-black">تشكيلة الإفطار الأوروبي الملكي</h3>
+                            </div>
+                            <a href="#signatures" class="w-11 h-11 rounded-full bg-ovio-olive text-ovio-cream flex items-center justify-center hover:bg-ovio-black transition-colors shrink-0">
+                                <i class="fa-solid fa-arrow-up-left"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ABOUT OVIO (قصة أوفيو وهويته - Warm Cream Luxury Editorial)         -->
+    <!-- ===================================================================== -->
+    <section id="about" class="py-24 lg:py-32 bg-ovio-cream text-ovio-black relative overflow-hidden">
+        <!-- Subtle Decorative Olive Accent -->
+        <div class="absolute top-0 left-0 w-72 h-72 bg-ovio-olive/5 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-14">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                
+                <!-- Editorial Visual Collage (Left on LTR, Right/Left Balanced) -->
+                <div class="lg:col-span-6 relative reveal">
+                    <div class="grid grid-cols-12 gap-4 items-center">
+                        <div class="col-span-7">
+                            <div class="rounded-3xl overflow-hidden shadow-2xl border-4 border-white aspect-[4/5]">
+                                <img 
+                                    src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=85" 
+                                    onerror="this.src='https://placehold.co/700x850/3B4A38/F8F5F0?text=Ovio+Maadi+Interior'"
+                                    alt="أجواء مطعم أوفيو المعادي الدافئة" 
+                                    class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                                >
+                            </div>
+                        </div>
+                        <div class="col-span-5 space-y-4">
+                            <div class="rounded-3xl overflow-hidden shadow-xl border-4 border-white aspect-square">
+                                <img 
+                                    src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=700&q=85" 
+                                    onerror="this.src='https://placehold.co/600x600/D4AF37/0E0E0E?text=Sourdough+Craft'"
+                                    alt="خبز الساوردو الطازج في أوفيو" 
+                                    class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                                >
+                            </div>
+                            <!-- Heritage Card -->
+                            <div class="bg-ovio-olive text-ovio-cream p-6 rounded-3xl shadow-xl">
+                                <p class="font-serifEn text-3xl font-bold text-ovio-champagne">Ovio</p>
+                                <p class="text-xs sm:text-sm text-ovio-cream/90 mt-2 leading-relaxed">
+                                    فلسفة تقوم على البساطة الراقية، المكونات العضوية الطازجة، وشغف الضيافة الأوروبية الأصيلة.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Story Content -->
+                <div class="lg:col-span-6 space-y-6 reveal">
+                    <div class="inline-flex items-center gap-2 text-ovio-olive font-bold text-sm tracking-wider">
+                        <span class="w-8 h-[2px] bg-ovio-champagne"></span>
+                        <span>قصة أوفيو وهويته • OUR HERITAGE</span>
+                    </div>
+
+                    <h2 class="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-ovio-black leading-tight">
+                        ملاذ هادئ لعشاق <span class="text-ovio-olive">الطعم الأصيل</span> والتفاصيل الراقية
+                    </h2>
+
+                    <p class="text-ovio-black/75 text-base sm:text-lg leading-relaxed">
+                        انطلقت علامة <strong class="text-ovio-black">OVIO</strong> برؤية واضحة: إعادة تعريف تجربة البيسترو والمخبز الأوروبي في مصر. في فرعنا بشارع 18 في قلب حي المعادي العريق، تتناغم الأشجار الهادئة مع تصميم داخلي يجمع بين الدفء الطبيعي والأناقة المعاصرة.
+                    </p>
+
+                    <p class="text-ovio-black/75 text-base leading-relaxed">
+                        نؤمن بأن الطعام الاستثنائي يبدأ من احترام المكونات؛ لذا نستخدم دقيقًا مختارًا بعناية، زبدة أوروبية طبيعية، وخميرة طبيعية (Sourdough) تخضع لتخمير بطيء يمنح مخبوزاتنا قوامًا مقرمشًا من الخارج وطريًا غنيًا بالنكهة من الداخل.
+                    </p>
+
+                    <!-- 3 Pillars of Ovio -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
+                        <div class="p-4 rounded-2xl bg-white border border-ovio-black/5 shadow-sm">
+                            <div class="w-10 h-10 rounded-xl bg-ovio-olive/10 text-ovio-olive flex items-center justify-center mb-3">
+                                <i class="fa-solid fa-wheat-awn text-lg"></i>
+                            </div>
+                            <h4 class="font-heading font-bold text-base text-ovio-black">مخبز حرفي</h4>
+                            <p class="text-xs text-ovio-black/65 mt-1">تخمير طبيعي 24 ساعة لخبز طازج كل صباح.</p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-white border border-ovio-black/5 shadow-sm">
+                            <div class="w-10 h-10 rounded-xl bg-ovio-champagne/20 text-ovio-black flex items-center justify-center mb-3">
+                                <i class="fa-solid fa-leaf text-lg"></i>
+                            </div>
+                            <h4 class="font-heading font-bold text-base text-ovio-black">مكونات نقية</h4>
+                            <p class="text-xs text-ovio-black/65 mt-1">خضروات طازجة وأجبان مختارة بدون إضافات صناعية.</p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-white border border-ovio-black/5 shadow-sm">
+                            <div class="w-10 h-10 rounded-xl bg-ovio-olive/10 text-ovio-olive flex items-center justify-center mb-3">
+                                <i class="fa-solid fa-mug-hot text-lg"></i>
+                            </div>
+                            <h4 class="font-heading font-bold text-base text-ovio-black">قهوة مختصة</h4>
+                            <p class="text-xs text-ovio-black/65 mt-1">تحميص متقن يكمل تجربة الإفطار والحلويات.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. OUR MENU (قائمة الطعام التفاعلية بالصور والأسعار والتصنيفات)        -->
+    <!-- ===================================================================== -->
+    <section id="menu" class="py-24 lg:py-32 bg-ovio-black text-ovio-cream relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-14">
+            
+            <!-- Section Header -->
+            <div class="text-center max-w-2xl mx-auto space-y-4 reveal">
+                <span class="text-ovio-champagne text-sm font-bold tracking-widest uppercase">CULINARY SELECTION • قائمة الطعام</span>
+                <h2 class="font-heading text-3xl sm:text-5xl font-bold text-ovio-cream">تشكيلة مختارة بعناية لكل الأوقات</h2>
+                <p class="text-ovio-cream/70 text-base">
+                    من فطور الصباح الفرنسي إلى أطباق العشاء الدافئة والحلويات الفاخرة — استكشف قائمة أوفيو المعادي.
+                </p>
+            </div>
+
+            <!-- Interactive Category Filters -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-10 mb-14 reveal" id="menu-filters">
+                <button data-category="all" class="menu-filter-btn active px-6 py-3 rounded-full text-sm font-heading font-bold transition-all bg-ovio-champagne text-ovio-black shadow-lg shadow-ovio-champagne/20">
+                    جميع الأطباق
+                </button>
+                <button data-category="breakfast" class="menu-filter-btn px-6 py-3 rounded-full text-sm font-heading font-bold transition-all bg-ovio-charcoal text-ovio-cream/80 border border-white/10 hover:border-ovio-champagne/50">
+                    الإفطار والمخبوزات
+                </button>
+                <button data-category="mains" class="menu-filter-btn px-6 py-3 rounded-full text-sm font-heading font-bold transition-all bg-ovio-charcoal text-ovio-cream/80 border border-white/10 hover:border-ovio-champagne/50">
+                    الأطباق الرئيسية
+                </button>
+                <button data-category="desserts" class="menu-filter-btn px-6 py-3 rounded-full text-sm font-heading font-bold transition-all bg-ovio-charcoal text-ovio-cream/80 border border-white/10 hover:border-ovio-champagne/50">
+                    الحلويات والقهوة
+                </button>
+            </div>
+
+            <!-- Menu Cards Grid (Populated via JS for smooth filtering) -->
+            <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                <!-- Dynamic Menu Items Rendered Here -->
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. SIGNATURE DISHES (أشهر الأطباق والحلويات - 3D Depth Showcase)       -->
+    <!-- ===================================================================== -->
+    <section id="signatures" class="py-24 lg:py-32 bg-ovio-oliveDark text-ovio-cream relative overflow-hidden">
+        <!-- Gold Decorative Border Lines -->
+        <div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-ovio-champagne/40 to-transparent"></div>
+        <div class="absolute inset-x-0 bottom-0 h-[1px] bg-gradient-to-r from-transparent via-ovio-champagne/40 to-transparent"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-14">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal">
+                <div>
+                    <span class="text-ovio-champagne text-sm font-bold tracking-widest">OVIO ICONS • أيقونات أوفيو</span>
+                    <h2 class="font-heading text-3xl sm:text-5xl font-bold text-ovio-cream mt-2">أشهر الأطباق والحلويات</h2>
+                </div>
+                <p class="text-ovio-cream/75 max-w-md text-sm sm:text-base">
+                    إبداعات الطهي التي أصبحت علامة مسجلة لضيوفنا في المعادي، محضرة بأعلى معايير الدقة والشغف.
+                </p>
+            </div>
+
+            <!-- Signature Cards with Interactive 3D Tilt -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 perspective-container">
+                
+                <!-- Signature 1 -->
+                <div class="sig-tilt-card tilt-card rounded-3xl bg-ovio-black/75 border border-ovio-champagne/25 overflow-hidden group shadow-2xl">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1608039829572-78524f79c4c7?auto=format&fit=crop&w=800&q=85" onerror="this.src='https://placehold.co/600x600/161615/D4AF37?text=Eggs+Royale'" alt="بيض رويال بريوش" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute top-3 right-3 bg-ovio-champagne text-ovio-black text-xs font-bold px-3 py-1 rounded-full">الأكثر طلبًا</div>
+                    </div>
+                    <div class="p-6 tilt-card-inner">
+                        <span class="font-serifEn text-sm text-ovio-champagne italic">Eggs Royale Brioche</span>
+                        <h3 class="font-heading font-bold text-xl text-ovio-cream mt-1">بيض رويال على البريوش</h3>
+                        <p class="text-xs text-ovio-cream/70 mt-2 leading-relaxed">
+                            خبز البريوش المحمص بالزبدة، سلمون مدخن فاخر، بيض مسلوق بعناية، وصلصة الهولنديز المخملية.
+                        </p>
+                        <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between">
+                            <span class="font-heading font-bold text-ovio-champagne text-lg">340 ج.م</span>
+                            <a href="#reservation" class="text-xs text-ovio-cream/80 hover:text-ovio-champagne underline">احجز لتجربته</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Signature 2 -->
+                <div class="sig-tilt-card tilt-card rounded-3xl bg-ovio-black/75 border border-ovio-champagne/25 overflow-hidden group shadow-2xl">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1633964913295-ceb43826e7c9?auto=format&fit=crop&w=800&q=85" onerror="this.src='https://placehold.co/600x600/161615/D4AF37?text=Truffle+Risotto'" alt="ريزوتو الكمأة والفطر" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute top-3 right-3 bg-ovio-olive text-ovio-cream border border-ovio-champagne/40 text-xs font-bold px-3 py-1 rounded-full">توصية الشيف</div>
+                    </div>
+                    <div class="p-6 tilt-card-inner">
+                        <span class="font-serifEn text-sm text-ovio-champagne italic">Wild Mushroom & Truffle Risotto</span>
+                        <h3 class="font-heading font-bold text-xl text-ovio-cream mt-1">ريزوتو الفطر البري والكمأة</h3>
+                        <p class="text-xs text-ovio-cream/70 mt-2 leading-relaxed">
+                            أرز أربوريو الإيطالي مطهو ببطء مع مزيج الفطر البري، زيت الكمأة الأسود، وجبن البارميزان المعتق.
+                        </p>
+                        <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between">
+                            <span class="font-heading font-bold text-ovio-champagne text-lg">420 ج.م</span>
+                            <a href="#reservation" class="text-xs text-ovio-cream/80 hover:text-ovio-champagne underline">احجز لتجربته</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Signature 3 -->
+                <div class="sig-tilt-card tilt-card rounded-3xl bg-ovio-black/75 border border-ovio-champagne/25 overflow-hidden group shadow-2xl">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1530610476181-d83430b64dcd?auto=format&fit=crop&w=800&q=85" onerror="this.src='https://placehold.co/600x600/161615/D4AF37?text=Almond+Croissant'" alt="كرواسون اللوز المحمص" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute top-3 right-3 bg-ovio-champagne text-ovio-black text-xs font-bold px-3 py-1 rounded-full">مخبز أوفيو</div>
+                    </div>
+                    <div class="p-6 tilt-card-inner">
+                        <span class="font-serifEn text-sm text-ovio-champagne italic">Twice-Baked Almond Croissant</span>
+                        <h3 class="font-heading font-bold text-xl text-ovio-cream mt-1">كرواسون اللوز الفرنسي</h3>
+                        <p class="text-xs text-ovio-cream/70 mt-2 leading-relaxed">
+                            طبقات هشة من عجين الكرواسون الفرنسي محشوة بكريمة اللوز الغنية ومغطاة بشرائح اللوز المحمص.
+                        </p>
+                        <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between">
+                            <span class="font-heading font-bold text-ovio-champagne text-lg">145 ج.م</span>
+                            <a href="#reservation" class="text-xs text-ovio-cream/80 hover:text-ovio-champagne underline">احجز لتجربته</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Signature 4 -->
+                <div class="sig-tilt-card tilt-card rounded-3xl bg-ovio-black/75 border border-ovio-champagne/25 overflow-hidden group shadow-2xl">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=800&q=85" onerror="this.src='https://placehold.co/600x600/161615/D4AF37?text=Pistachio+Mille+Feuille'" alt="ميل فوي الفستق" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute top-3 right-3 bg-ovio-olive text-ovio-cream border border-ovio-champagne/40 text-xs font-bold px-3 py-1 rounded-full">حلويات فاخرة</div>
+                    </div>
+                    <div class="p-6 tilt-card-inner">
+                        <span class="font-serifEn text-sm text-ovio-champagne italic">Pistachio & Vanilla Mille-Feuille</span>
+                        <h3 class="font-heading font-bold text-xl text-ovio-cream mt-1">ميل فوي الفستق والفانيليا</h3>
+                        <p class="text-xs text-ovio-cream/70 mt-2 leading-relaxed">
+                            رقائق الباف باستري المكرملة تتخللها كريمة الفانيليا المدغشقرية وبرالين الفستق الفاخر.
+                        </p>
+                        <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between">
+                            <span class="font-heading font-bold text-ovio-champagne text-lg">195 ج.م</span>
+                            <a href="#reservation" class="text-xs text-ovio-cream/80 hover:text-ovio-champagne underline">احجز لتجربته</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. GALLERY (معرض الصور الاحترافي مع عارض Lightbox بملء الشاشة)          -->
+    <!-- ===================================================================== -->
+    <section id="gallery" class="py-24 lg:py-32 bg-ovio-cream text-ovio-black">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-14">
+            
+            <div class="text-center max-w-2xl mx-auto space-y-4 mb-14 reveal">
+                <span class="text-ovio-olive text-sm font-bold tracking-widest">VISUAL EXPERIENCE • معرض الصور</span>
+                <h2 class="font-heading text-3xl sm:text-5xl font-bold text-ovio-black">لمحات من أجواء أوفيو المعادي</h2>
+                <p class="text-ovio-black/70 text-base">
+                    انقر على أي صورة لاستعراض تفاصيل التصميم الداخلي، أركان المخبز، وأطباقنا المحضرة بشغف.
+                </p>
+            </div>
+
+            <!-- Editorial Masonry / Bento Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5 reveal">
+                
+                <!-- Item 1 (Large) -->
+                <div onclick="openLightbox('https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1400&q=90', 'جلسات أوفيو المعادي الهادئة والإضاءة الدافئة')" class="lg:col-span-6 h-80 sm:h-96 rounded-3xl overflow-hidden relative group cursor-pointer shadow-lg">
+                    <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1000&q=85" onerror="this.src='https://placehold.co/900x700/3B4A38/F8F5F0?text=Ovio+Ambiance'" alt="جلسات أوفيو المعادي" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-ovio-black/80 via-transparent to-transparent opacity-80 group-hover:opacity-95 transition-opacity"></div>
+                    <div class="absolute bottom-5 right-5 text-ovio-cream">
+                        <span class="text-xs text-ovio-champagne font-bold">التصميم الداخلي</span>
+                        <h3 class="font-heading font-bold text-lg">أجواء دافئة في قلب شارع 18</h3>
+                    </div>
+                </div>
+
+                <!-- Item 2 -->
+                <div onclick="openLightbox('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1400&q=90', 'قهوة مختصة تُحضّر على أيدي أمهر الباريستا')" class="lg:col-span-3 h-80 sm:h-96 rounded-3xl overflow-hidden relative group cursor-pointer shadow-lg">
+                    <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=85" onerror="this.src='https://placehold.co/600x700/161615/D4AF37?text=Specialty+Coffee'" alt="قهوة أوفيو المختصة" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-ovio-black/80 via-transparent to-transparent opacity-80"></div>
+                    <div class="absolute bottom-5 right-5 text-ovio-cream">
+                        <span class="text-xs text-ovio-champagne font-bold">ركن القهوة</span>
+                        <h3 class="font-heading font-bold text-lg">قهوة مختصة طازجة</h3>
+                    </div>
+                </div>
+
+                <!-- Item 3 -->
+                <div onclick="openLightbox('https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&w=1400&q=90', 'مخبوزاتنا الأوروبية تخرج ساخنة من الفرن كل صباح')" class="lg:col-span-3 h-80 sm:h-96 rounded-3xl overflow-hidden relative group cursor-pointer shadow-lg">
+                    <img src="https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&w=800&q=85" onerror="this.src='https://placehold.co/600x700/3B4A38/F8F5F0?text=Artisanal+Pastry'" alt="مخبوزات أوفيو" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-ovio-black/80 via-transparent to-transparent opacity-80"></div>
+                    <div class="absolute bottom-5 right-5 text-ovio-cream">
+                        <span class="text-xs text-ovio-champagne font-bold">المخبز</span>
+                        <h3 class="font-heading font-bold text-lg">روائع الكرواسون والباتيسري</h3>
+                    </div>
+                </div>
+
+                <!-- Item 4 -->
+                <div onclick="openLightbox('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1400&q=90', 'أطباق رئيسية متكاملة بتقديم فني راقٍ')" class="lg:col-span-4 h-72 sm:h-80 rounded-3xl overflow-hidden relative group cursor-pointer shadow-lg">
+                    <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=800&q=85" onerror="this.src='https://placehold.co/700x600/161615/D4AF37?text=Fine+Dining'" alt="أطباق أوفيو" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-ovio-black/80 via-transparent to-transparent opacity-80"></div>
+                    <div class="absolute bottom-5 right-5 text-ovio-cream">
+                        <span class="text-xs text-ovio-champagne font-bold">فنون التقديم</span>
+                        <h3 class="font-heading font-bold text-lg">تجربة عشاء أوروبية</h3>
+                    </div>
+                </div>
+
+                <!-- Item 5 -->
+                <div onclick="openLightbox('https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=1400&q=90', 'حلويات فرنسية فاخرة معدة يوميًا')" class="lg:col-span-4 h-72 sm:h-80 rounded-3xl overflow-hidden relative group cursor-pointer shadow-lg">
+                    <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=800&q=85" onerror="this.src='https://placehold.co/700x600/3B4A38/F8F5F0?text=French+Desserts'" alt="حلويات أوفيو" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-ovio-black/80 via-transparent to-transparent opacity-80"></div>
+                    <div class="absolute bottom-5 right-5 text-ovio-cream">
+                        <span class="text-xs text-ovio-champagne font-bold">الباتيسري</span>
+                        <h3 class="font-heading font-bold text-lg">حلويات تذوب في الفم</h3>
+                    </div>
+                </div>
+
+                <!-- Item 6 -->
+                <div onclick="openLightbox('https://images.unsplash.com/photo-1525351484163-7529414342d8?auto=format&fit=crop&w=1400&q=90', 'تشكيلة الإفطار الصباحي الغنية')" class="lg:col-span-4 h-72 sm:h-80 rounded-3xl overflow-hidden relative group cursor-pointer shadow-lg">
+                    <img src="https://images.unsplash.com/photo-1525351484163-7529414342d8?auto=format&fit=crop&w=800&q=85" onerror="this.src='https://placehold.co/700x600/161615/D4AF37?text=Morning+Breakfast'" alt="إفطار أوفيو" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-ovio-black/80 via-transparent to-transparent opacity-80"></div>
+                    <div class="absolute bottom-5 right-5 text-ovio-cream">
+                        <span class="text-xs text-ovio-champagne font-bold">صباح أوفيو</span>
+                        <h3 class="font-heading font-bold text-lg">بداية يوم استثنائية</h3>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 6. OUR LOCATION (موقع المطعم على الخريطة - 11 Street 18, Maadi)        -->
+    <!-- ===================================================================== -->
+    <section id="location" class="py-24 bg-ovio-black text-ovio-cream relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-14">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                
+                <!-- Location Info Card -->
+                <div class="lg:col-span-5 space-y-6 reveal">
+                    <span class="text-ovio-champagne text-sm font-bold tracking-widest">FIND US • موقعنا</span>
+                    <h2 class="font-heading text-3xl sm:text-4xl font-bold text-ovio-cream">
+                        في قلب <span class="text-ovio-champagne">المعادي</span> الهادئة
+                    </h2>
+                    <p class="text-ovio-cream/75 text-base leading-relaxed">
+                        يقع فرعنا في واحد من أجمل شوارع المعادي المظللة بالأشجار، ليوفر لك تجربة هادئة بعيدًا عن صخب المدينة مع سهولة الوصول من مختلف أحياء القاهرة.
+                    </p>
+
+                    <div class="p-6 rounded-3xl bg-ovio-charcoal border border-ovio-champagne/25 space-y-4">
+                        <div class="flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-2xl bg-ovio-olive/50 text-ovio-champagne flex items-center justify-center shrink-0 mt-1">
+                                <i class="fa-solid fa-location-dot text-lg"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-heading font-bold text-base text-ovio-cream">العنوان التفصيلي</h4>
+                                <p class="text-ovio-cream/80 text-sm mt-1" dir="ltr">11 Street 18, Maadi, Cairo, Egypt</p>
+                                <p class="text-ovio-champagne/90 text-xs mt-1">11 شارع 18، المعادي، القاهرة</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 pt-3 border-t border-white/10">
+                            <div class="w-11 h-11 rounded-2xl bg-ovio-olive/50 text-ovio-champagne flex items-center justify-center shrink-0 mt-1">
+                                <i class="fa-regular fa-clock text-lg"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-heading font-bold text-base text-ovio-cream">ساعات العمل</h4>
+                                <p class="text-ovio-cream/80 text-sm mt-1">يوميًا من 8:00 صباحًا حتى 12:00 منتصف الليل</p>
+                                <p class="text-ovio-champagne/90 text-xs mt-0.5" dir="ltr">8 AM – 12 AM Daily</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <a href="https://maps.google.com/?q=11+Street+18,+Maadi,+Cairo" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 bg-ovio-olive hover:bg-ovio-champagne text-ovio-cream hover:text-ovio-black font-heading font-bold px-7 py-3.5 rounded-full transition-all duration-300 border border-ovio-champagne/40">
+                            <i class="fa-solid fa-diamond-turn-right"></i>
+                            <span>افتح الاتجاهات في خرائط جوجل</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Styled Interactive Map Frame -->
+                <div class="lg:col-span-7 reveal">
+                    <div class="relative rounded-[2rem] overflow-hidden border-2 border-ovio-champagne/30 shadow-2xl h-[400px] sm:h-[460px] bg-ovio-charcoal">
+                        <!-- Embedded Google Map Centered on Street 18, Maadi -->
+                        <iframe 
+                            title="خريطة موقع أوفيو المعادي - 11 شارع 18 المعادي"
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3456.283823153839!2d31.2589!3d29.9612!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x145847f5e1e8b3b1%3A0x6a0c8b0c8b0c8b0c!2sStreet%2018%2C%20Maadi%2C%20Cairo%20Governorate!5e0!3m2!1sen!2seg!4v1700000000000!5m2!1sen!2seg" 
+                            class="w-full h-full border-0 filter contrast-110 brightness-90"
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+
+                        <!-- Floating Luxury Pin Overlay Card -->
+                        <div class="absolute bottom-4 right-4 left-4 sm:left-auto sm:w-80 bg-ovio-black/90 backdrop-blur-xl border border-ovio-champagne/40 p-4 rounded-2xl shadow-2xl">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-ovio-champagne text-ovio-black flex items-center justify-center font-serifEn font-bold text-lg shrink-0">
+                                    O
+                                </div>
+                                <div>
+                                    <h5 class="font-heading font-bold text-sm text-ovio-cream">Ovio Maadi</h5>
+                                    <p class="text-xs text-ovio-champagne" dir="ltr">11 Street 18, Maadi</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 7. RESERVATION (قسم طلب حجز طاولة تفاعلي مع بطاقة تأكيد فورية)         -->
+    <!-- ===================================================================== -->
+    <section id="reservation" class="py-24 lg:py-32 bg-ovio-cream text-ovio-black relative overflow-hidden">
+        <div class="max-w-5xl mx-auto px-4 sm:px-8 lg:px-14">
+            
+            <div class="rounded-[2.5rem] bg-ovio-black text-ovio-cream p-8 sm:p-12 lg:p-16 shadow-[0_30px_80px_rgba(14,14,14,0.35)] border border-ovio-champagne/30 relative overflow-hidden reveal">
+                
+                <!-- Decorative Corner Glow -->
+                <div class="absolute -top-24 -left-24 w-72 h-72 bg-ovio-champagne/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="text-center max-w-xl mx-auto space-y-3 mb-10 relative z-10">
+                    <span class="text-ovio-champagne text-xs sm:text-sm font-bold tracking-widest uppercase">TABLE RESERVATION • احجز طاولتك</span>
+                    <h2 class="font-heading text-3xl sm:text-4xl font-bold text-ovio-cream">استمتع بتجربة ضيافة لا تُنسى</h2>
+                    <p class="text-ovio-cream/70 text-sm sm:text-base">
+                        احجز طاولتك مسبقًا في Ovio Maadi وسنكون بانتظارك بأجواء مثالية.
+                    </p>
+                </div>
+
+                <!-- Reservation Form -->
+                <form id="reservation-form" class="grid grid-cols-1 sm:grid-cols-2 gap-6 relative z-10">
+                    
+                    <!-- Full Name -->
+                    <div class="space-y-2">
+                        <label for="res-name" class="block text-xs font-bold text-ovio-champagneLight">الاسم الكامل *</label>
+                        <input type="text" id="res-name" required placeholder="أدخل اسمك الكريم" class="w-full bg-ovio-charcoal border border-white/15 focus:border-ovio-champagne rounded-2xl px-4 py-3.5 text-sm text-ovio-cream placeholder-ovio-cream/40 outline-none transition-colors">
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="space-y-2">
+                        <label for="res-phone" class="block text-xs font-bold text-ovio-champagneLight">رقم الهاتف *</label>
+                        <input type="tel" id="res-phone" required placeholder="010xxxxxxxx" dir="ltr" class="w-full text-right bg-ovio-charcoal border border-white/15 focus:border-ovio-champagne rounded-2xl px-4 py-3.5 text-sm text-ovio-cream placeholder-ovio-cream/40 outline-none transition-colors">
+                    </div>
+
+                    <!-- Date -->
+                    <div class="space-y-2">
+                        <label for="res-date" class="block text-xs font-bold text-ovio-champagneLight">تاريخ الزيارة *</label>
+                        <input type="date" id="res-date" required class="w-full bg-ovio-charcoal border border-white/15 focus:border-ovio-champagne rounded-2xl px-4 py-3.5 text-sm text-ovio-cream outline-none transition-colors">
+                    </div>
+
+                    <!-- Time Slot (8 AM - 12 AM) -->
+                    <div class="space-y-2">
+                        <label for="res-time" class="block text-xs font-bold text-ovio-champagneLight">الوقت المفضل (8 ص – 12 م) *</label>
+                        <select id="res-time" required class="w-full bg-ovio-charcoal border border-white/15 focus:border-ovio-champagne rounded-2xl px-4 py-3.5 text-sm text-ovio-cream outline-none transition-colors">
+                            <option value="09:00 صباحًا">09:00 صباحًا — إفطار الصباح</option>
+                            <option value="11:00 صباحًا">11:00 صباحًا — برانش أوفيو</option>
+                            <option value="02:00 ظهرًا">02:00 ظهرًا — وقت الغداء</option>
+                            <option value="05:00 مساءً">05:00 مساءً — قهوة وحلويات</option>
+                            <option value="08:00 مساءً" selected>08:00 مساءً — أجواء العشاء</option>
+                            <option value="10:00 مساءً">10:00 مساءً — سهرة هادئة</option>
+                        </select>
+                    </div>
+
+                    <!-- Number of Guests -->
+                    <div class="space-y-2">
+                        <label for="res-guests" class="block text-xs font-bold text-ovio-champagneLight">عدد الضيوف *</label>
+                        <select id="res-guests" class="w-full bg-ovio-charcoal border border-white/15 focus:border-ovio-champagne rounded-2xl px-4 py-3.5 text-sm text-ovio-cream outline-none transition-colors">
+                            <option value="شخصان (2)">شخصان (2 ضيوف)</option>
+                            <option value="3 أشخاص">3 ضيوف</option>
+                            <option value="4 أشخاص" selected>4 ضيوف</option>
+                            <option value="6 أشخاص">6 ضيوف</option>
+                            <option value="مجموعة خاصة (8+)">مجموعة خاصة (8+ ضيوف)</option>
+                        </select>
+                    </div>
+
+                    <!-- Seating Area -->
+                    <div class="space-y-2">
+                        <label for="res-seating" class="block text-xs font-bold text-ovio-champagneLight">نوع الجلسة المفضلة</label>
+                        <select id="res-seating" class="w-full bg-ovio-charcoal border border-white/15 focus:border-ovio-champagne rounded-2xl px-4 py-3.5 text-sm text-ovio-cream outline-none transition-colors">
+                            <option value="صالة داخلية أنيقة (Indoor)">صالة داخلية أنيقة (Indoor)</option>
+                            <option value="تراس خارجي وسط الأشجار (Terrace)">تراس خارجي وسط الأشجار (Terrace)</option>
+                            <option value="بجوار ركن المخبز والقهوة">بجوار ركن المخبز والقهوة</option>
+                        </select>
+                    </div>
+
+                    <!-- Special Notes -->
+                    <div class="sm:col-span-2 space-y-2">
+                        <label for="res-notes" class="block text-xs font-bold text-ovio-champagneLight">ملاحظات إضافية (مناسبة خاصة / حساسية طعام)</label>
+                        <input type="text" id="res-notes" placeholder="مثال: احتفال بعيد ميلاد، طاولة هادئة..." class="w-full bg-ovio-charcoal border border-white/15 focus:border-ovio-champagne rounded-2xl px-4 py-3.5 text-sm text-ovio-cream placeholder-ovio-cream/40 outline-none transition-colors">
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="sm:col-span-2 pt-2">
+                        <button type="submit" class="w-full bg-ovio-champagne hover:bg-ovio-champagneLight text-ovio-black font-heading font-bold text-base py-4 rounded-2xl transition-all duration-300 shadow-xl shadow-ovio-champagne/20 hover:scale-[1.01] flex items-center justify-center gap-3">
+                            <span>تأكيد طلب الحجز الآن</span>
+                            <i class="fa-solid fa-check-circle"></i>
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 8. CONTACT SECTION (الهاتف والعنوان ومواعيد العمل والموقع الإلكتروني)    -->
+    <!-- ===================================================================== -->
+    <section id="contact" class="py-20 bg-ovio-charcoal text-ovio-cream border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-14">
+            
+            <div class="text-center max-w-xl mx-auto mb-14 reveal">
+                <span class="text-ovio-champagne text-sm font-bold tracking-widest">CONTACT US • تواصل معنا</span>
+                <h2 class="font-heading text-3xl sm:text-4xl font-bold text-ovio-cream mt-2">يسعدنا استقبالكم والرد على استفساراتكم</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 reveal">
+                
+                <!-- Card 1: Phone -->
+                <div class="p-7 rounded-3xl bg-ovio-black border border-white/10 hover:border-ovio-champagne/50 transition-all group">
+                    <div class="w-12 h-12 rounded-2xl bg-ovio-olive/40 text-ovio-champagne flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-phone-volume text-xl"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-lg text-ovio-cream">الهاتف والحجوزات</h3>
+                    <a href="tel:01022231095" dir="ltr" class="block mt-2 font-serifEn text-2xl font-bold text-ovio-champagne hover:underline">
+                        010 22231095
+                    </a>
+                    <button onclick="copyPhoneNumber()" class="mt-3 inline-flex items-center gap-1.5 text-xs text-ovio-cream/65 hover:text-ovio-champagne transition-colors">
+                        <i class="fa-regular fa-copy"></i>
+                        <span id="copy-phone-label">نسخ الرقم</span>
+                    </button>
+                </div>
+
+                <!-- Card 2: Address -->
+                <div class="p-7 rounded-3xl bg-ovio-black border border-white/10 hover:border-ovio-champagne/50 transition-all group">
+                    <div class="w-12 h-12 rounded-2xl bg-ovio-olive/40 text-ovio-champagne flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-map-pin text-xl"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-lg text-ovio-cream">العنوان</h3>
+                    <p class="mt-2 font-serifEn text-xl font-semibold text-ovio-champagne" dir="ltr">11 Street 18, Maadi</p>
+                    <p class="text-xs text-ovio-cream/70 mt-1">11 شارع 18، المعادي، القاهرة</p>
+                </div>
+
+                <!-- Card 3: Working Hours -->
+                <div class="p-7 rounded-3xl bg-ovio-black border border-white/10 hover:border-ovio-champagne/50 transition-all group">
+                    <div class="w-12 h-12 rounded-2xl bg-ovio-olive/40 text-ovio-champagne flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                        <i class="fa-regular fa-clock text-xl"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-lg text-ovio-cream">مواعيد العمل</h3>
+                    <p class="mt-2 font-serifEn text-2xl font-bold text-ovio-champagne" dir="ltr">8 AM – 12 AM</p>
+                    <p class="text-xs text-ovio-cream/70 mt-1">مفتوح طوال أيام الأسبوع</p>
+                </div>
+
+                <!-- Card 4: Official Website -->
+                <div class="p-7 rounded-3xl bg-ovio-black border border-white/10 hover:border-ovio-champagne/50 transition-all group">
+                    <div class="w-12 h-12 rounded-2xl bg-ovio-olive/40 text-ovio-champagne flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-globe text-xl"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-lg text-ovio-cream">الموقع الرسمي</h3>
+                    <a href="https://ovio.eu" target="_blank" rel="noopener noreferrer" dir="ltr" class="block mt-2 font-serifEn text-2xl font-bold text-ovio-champagne hover:underline">
+                        ovio.eu
+                    </a>
+                    <p class="text-xs text-ovio-cream/70 mt-1">اكتشف عالم أوفيو الأوروبي</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 9. FOOTER (روابط التواصل الاجتماعي والهوية الختامية)                    -->
+    <!-- ===================================================================== -->
+    <footer class="bg-ovio-black text-ovio-cream pt-16 pb-10 border-t border-ovio-champagne/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-14">
+            
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+                
+                <!-- Brand Column -->
+                <div class="md:col-span-5 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-full border border-ovio-champagne flex items-center justify-center">
+                            <span class="font-serifEn text-2xl font-bold text-ovio-champagne">O</span>
+                        </div>
+                        <div>
+                            <span class="font-serifEn text-2xl font-bold tracking-[0.25em] text-ovio-cream block leading-none">OVIO</span>
+                            <span class="text-xs text-ovio-champagne tracking-widest">MAADI • المعادي</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-ovio-cream/70 leading-relaxed max-w-sm">
+                        مخبز وبيسترو أوروبي فاخر يقدم أرقى المخبوزات الطازجة والأطباق العالمية في أجواء هادئة بشارع 18، المعادي.
+                    </p>
+                    <!-- Social Media Icons -->
+                    <div class="flex items-center gap-3 pt-2">
+                        <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-11 h-11 rounded-full bg-ovio-charcoal border border-white/10 hover:border-ovio-champagne hover:bg-ovio-champagne hover:text-ovio-black flex items-center justify-center transition-all">
+                            <i class="fa-brands fa-instagram text-lg"></i>
+                        </a>
+                        <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="w-11 h-11 rounded-full bg-ovio-charcoal border border-white/10 hover:border-ovio-champagne hover:bg-ovio-champagne hover:text-ovio-black flex items-center justify-center transition-all">
+                            <i class="fa-brands fa-facebook-f text-lg"></i>
+                        </a>
+                        <a href="https://ovio.eu" target="_blank" rel="noopener noreferrer" aria-label="Official Website" class="w-11 h-11 rounded-full bg-ovio-charcoal border border-white/10 hover:border-ovio-champagne hover:bg-ovio-champagne hover:text-ovio-black flex items-center justify-center transition-all">
+                            <i class="fa-solid fa-globe text-lg"></i>
+                        </a>
+                        <a href="https://wa.me/201022231095" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-11 h-11 rounded-full bg-ovio-charcoal border border-white/10 hover:border-ovio-champagne hover:bg-ovio-champagne hover:text-ovio-black flex items-center justify-center transition-all">
+                            <i class="fa-brands fa-whatsapp text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="md:col-span-3 space-y-3">
+                    <h4 class="font-heading font-bold text-base text-ovio-champagne">روابط سريعة</h4>
+                    <ul class="space-y-2.5 text-sm text-ovio-cream/75">
+                        <li><a href="#about" class="hover:text-ovio-champagne transition-colors">قصة أوفيو</a></li>
+                        <li><a href="#menu" class="hover:text-ovio-champagne transition-colors">قائمة الطعام</a></li>
+                        <li><a href="#signatures" class="hover:text-ovio-champagne transition-colors">الأطباق المميزة</a></li>
+                        <li><a href="#gallery" class="hover:text-ovio-champagne transition-colors">معرض الصور</a></li>
+                        <li><a href="#reservation" class="hover:text-ovio-champagne transition-colors">حجز طاولة</a></li>
+                    </ul>
+                </div>
+
+                <!-- Direct Info Summary -->
+                <div class="md:col-span-4 space-y-3">
+                    <h4 class="font-heading font-bold text-base text-ovio-champagne">معلومات الفرع</h4>
+                    <ul class="space-y-2.5 text-sm text-ovio-cream/75">
+                        <li class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-location-dot text-ovio-champagne"></i>
+                            <span dir="ltr">11 Street 18, Maadi</span>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-phone text-ovio-champagne"></i>
+                            <a href="tel:01022231095" dir="ltr" class="hover:text-ovio-champagne">010 22231095</a>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <i class="fa-regular fa-clock text-ovio-champagne"></i>
+                            <span dir="ltr">8 AM – 12 AM</span>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-link text-ovio-champagne"></i>
+                            <a href="https://ovio.eu" target="_blank" rel="noopener noreferrer" dir="ltr" class="hover:text-ovio-champagne">ovio.eu</a>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Copyright -->
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ovio-cream/55">
+                <p>© 2026 Ovio Maadi (أوفيو المعادي). جميع الحقوق محفوظة.</p>
+                <p class="font-serifEn tracking-wider text-ovio-champagne/80">11 Street 18, Maadi • ovio.eu</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- INTERACTIVE MODALS (Reservation Confirmation & Gallery Lightbox)      -->
+    <!-- ===================================================================== -->
+    
+    <!-- 1. Reservation Confirmation Modal -->
+    <div id="reservation-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ovio-black/85 backdrop-blur-md">
+        <div class="bg-ovio-cream text-ovio-black max-w-md w-full rounded-[2rem] p-7 sm:p-8 shadow-2xl border-2 border-ovio-champagne relative text-center space-y-5">
+            <div class="w-16 h-16 rounded-full bg-ovio-olive text-ovio-champagne flex items-center justify-center mx-auto text-2xl shadow-lg">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <div>
+                <span class="text-xs font-bold text-ovio-olive uppercase tracking-wider">OVIO MAADI • تأكيد الحجز</span>
+                <h3 class="font-heading text-2xl font-bold text-ovio-black mt-1">تم استلام طلب حجزك بنجاح!</h3>
+            </div>
+            
+            <!-- Ticket Summary -->
+            <div id="ticket-details" class="bg-white rounded-2xl p-4 text-right text-sm space-y-2 border border-ovio-black/10 shadow-inner">
+                <!-- Filled dynamically -->
+            </div>
+
+            <p class="text-xs text-ovio-black/70">
+                سيتواصل معك فريق الاستقبال في فرع المعادي على رقمك لتأكيد جاهزية الطاولة. للاستفسار السريع: <strong dir="ltr">010 22231095</strong>
+            </p>
+
+            <button onclick="closeReservationModal()" class="w-full bg-ovio-black hover:bg-ovio-olive text-ovio-cream font-heading font-bold py-3.5 rounded-xl transition-colors">
+                حسنًا، شكرًا لك
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. Fullscreen Image Lightbox Modal -->
+    <div id="lightbox-modal" onclick="closeLightbox()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ovio-black/95 backdrop-blur-xl">
+        <button onclick="closeLightbox()" aria-label="إغلاق" class="absolute top-6 left-6 w-12 h-12 rounded-full bg-white/10 hover:bg-ovio-champagne text-ovio-cream hover:text-ovio-black flex items-center justify-center transition-colors">
+            <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+        <div onclick="event.stopPropagation()" class="max-w-4xl w-full space-y-4 text-center">
+            <img id="lightbox-img" src="" alt="معرض أوفيو" class="w-full max-h-[78vh] object-contain rounded-3xl border border-ovio-champagne/30 shadow-2xl mx-auto">
+            <p id="lightbox-caption" class="font-heading text-base sm:text-lg text-ovio-champagne"></p>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC (Three.js 3D Scene, Menu Filter, 3D Tilt, Modals)    -->
+    <!-- ===================================================================== -->
+    <script>
+        // -------------------------------------------------------------------
+        // 1. MENU DATA & DYNAMIC FILTERING
+        // -------------------------------------------------------------------
+        const menuItems = [
+            {
+                id: 1,
+                category: 'breakfast',
+                categoryLabel: 'الإفطار والمخبوزات',
+                nameAr: 'توست الأفوكادو والساوردو',
+                nameEn: 'Avocado & Poached Egg Sourdough',
+                desc: 'خبز الساوردو المحمص مع مهروس الأفوكادو الطازج، بيض مسلوق، بذور الرمان، وزيت الزيتون البكر.',
+                price: '265 ج.م',
+                tag: 'نباتي',
+                image: 'https://images.unsplash.com/photo-1525351484163-7529414342d8?auto=format&fit=crop&w=800&q=85'
+            },
+            {
+                id: 2,
+                category: 'breakfast',
+                categoryLabel: 'الإفطار والمخبوزات',
+                nameAr: 'بان كيك التوت والقيقب',
+                nameEn: 'Brioche Berry Pancakes',
+                desc: 'فطائر البريوش الهشة تقدم مع التوت البري الطازج، كريمة الماسكاربوني، وشراب القيقب الأصلي.',
+                price: '230 ج.م',
+                tag: 'الأكثر مبيعًا',
+                image: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&fit=crop&w=800&q=85'
+            },
+            {
+                id: 3,
+                category: 'mains',
+                categoryLabel: 'الأطباق الرئيسية',
+                nameAr: 'فيليه سلمون مشوي بالأعشاب',
+                nameEn: 'Herb-Crusted Atlantic Salmon',
+                desc: 'شريحة سلمون أطلسي مشوية بإتقان مع الهليون الأخضر، بطاطس مهروسة بالزبدة، وصلصة الليمون.',
+                price: '540 ج.م',
+                tag: 'صحي',
+                image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=800&q=85'
+            },
+            {
+                id: 4,
+                category: 'mains',
+                categoryLabel: 'الأطباق الرئيسية',
+                nameAr: 'ستيك تندرلوين بصلصة الفلفل',
+                nameEn: 'Beef Tenderloin Au Poivre',
+                desc: 'قطعة لحم بقري فاخر مشوية حسب رغبتك مع صلصة الفلفل الأسود الكريمية وخضروات سوتيه.',
+                price: '620 ج.م',
+                tag: 'اختيار الشيف',
+                image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=85'
+            },
+            {
+                id: 5,
+                category: 'desserts',
+                categoryLabel: 'الحلويات والقهوة',
+                nameAr: 'تارت الشوكولاتة البلجيكية الداكنة',
+                nameEn: 'Belgian Dark Chocolate Tart',
+                desc: 'قاعدة بسكويت مقرمشة محشوة بغناش الشوكولاتة البلجيكية الفاخرة ورشة ملح البحر.',
+                price: '185 ج.م',
+                tag: 'فاخر',
+                image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=85'
+            },
+            {
+                id: 6,
+                category: 'desserts',
+                categoryLabel: 'الحلويات والقهوة',
+                nameAr: 'سبانيش لاتيه أوفيو المثلج',
+                nameEn: 'Ovio Signature Spanish Latte',
+                desc: 'إسبريسو محمص بعناية ممزوج بالحليب الطازج ولمسة من الحليب المكثف المحلى.',
+                price: '125 ج.م',
+                tag: 'باريستا',
+                image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=800&q=85'
+            }
+        ];
+
+        const menuGrid = document.getElementById('menu-grid');
+        const filterBtns = document.querySelectorAll('.menu-filter-btn');
+
+        function renderMenu(filter = 'all') {
+            const filtered = filter === 'all' 
+                ? menuItems 
+                : menuItems.filter(item => item.category === filter);
+
+            menuGrid.innerHTML = filtered.map(item => `
+                <article class="group rounded-3xl bg-ovio-charcoal border border-white/10 hover:border-ovio-champagne/50 overflow-hidden transition-all duration-500 hover:-translate-y-1.5 shadow-xl flex flex-col">
+                    <div class="relative h-56 overflow-hidden">
+                        <img 
+                            src="${item.image}" 
+                            onerror="this.src='https://placehold.co/700x500/161615/D4AF37?text=Ovio+Dish'"
+                            alt="${item.nameAr}" 
+                            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-ovio-charcoal via-transparent to-transparent"></div>
+                        <span class="absolute top-3.5 right-3.5 bg-ovio-black/80 backdrop-blur-md text-ovio-champagne border border-ovio-champagne/30 text-xs font-bold px-3 py-1 rounded-full">
+                            ${item.tag}
+                        </span>
+                        <span class="absolute bottom-3 left-3.5 bg-ovio-champagne text-ovio-black font-heading font-bold text-sm px-3.5 py-1 rounded-full shadow-md">
+                            ${item.price}
+                        </span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between text-xs text-ovio-champagne/80 mb-1">
+                                <span>${item.categoryLabel}</span>
+                                <span class="font-serifEn italic" dir="ltr">${item.nameEn}</span>
+                            </div>
+                            <h3 class="font-heading font-bold text-xl text-ovio-cream group-hover:text-ovio-champagne transition-colors">
+                                ${item.nameAr}
+                            </h3>
+                            <p class="text-sm text-ovio-cream/70 mt-2 leading-relaxed">
+                                ${item.desc}
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-white/10 flex items-center justify-between">
+                            <span class="text-xs text-ovio-cream/50">يُحضّر طازجًا عند الطلب</span>
+                            <a href="#reservation" class="inline-flex items-center gap-1.5 text-xs font-bold text-ovio-champagne hover:text-ovio-champagneLight">
+                                <span>اطلبه على طاولتك</span>
+                                <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-ovio-champagne', 'text-ovio-black', 'shadow-lg', 'shadow-ovio-champagne/20');
+                    b.classList.add('bg-ovio-charcoal', 'text-ovio-cream/80', 'border', 'border-white/10');
+                });
+                btn.classList.add('bg-ovio-champagne', 'text-ovio-black', 'shadow-lg', 'shadow-ovio-champagne/20');
+                btn.classList.remove('bg-ovio-charcoal', 'text-ovio-cream/80', 'border', 'border-white/10');
+                renderMenu(btn.dataset.category);
+            });
+        });
+
+        // Initial render
+        renderMenu('all');
+
+        // -------------------------------------------------------------------
+        // 2. THREE.JS 3D INTERACTIVE SCENE IN HERO (Golden Rings & Particles)
+        // -------------------------------------------------------------------
+        function initHero3D() {
+            const container = document.getElementById('hero-3d-canvas');
+            if (!container || typeof THREE === 'undefined') return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.z = 16;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const goldLight = new THREE.PointLight(0xD4AF37, 2.2, 50);
+            goldLight.position.set(8, 10, 12);
+            scene.add(goldLight);
+
+            const oliveLight = new THREE.PointLight(0x3B4A38, 2.0, 50);
+            oliveLight.position.set(-10, -8, 10);
+            scene.add(oliveLight);
+
+            // 3D Sculptural Torus Knot (Symbolizing Artisanal Pastry Swirl)
+            const group = new THREE.Group();
+            const geometry = new THREE.TorusKnotGeometry(3.4, 0.75, 140, 24, 2, 3);
+            const material = new THREE.MeshStandardMaterial({
+                color: 0xD4AF37,
+                metalness: 0.85,
+                roughness: 0.22,
+                wireframe: false
+            });
+            const pastrySculpture = new THREE.Mesh(geometry, material);
+            pastrySculpture.position.set(-4.5, 0.5, -2);
+            group.add(pastrySculpture);
+
+            // Outer Delicate Wireframe Halo
+            const haloGeo = new THREE.TorusGeometry(5.5, 0.04, 16, 100);
+            const haloMat = new THREE.MeshBasicMaterial({ color: 0xE8D399, transparent: true, opacity: 0.35 });
+            const haloRing = new THREE.Mesh(haloGeo, haloMat);
+            haloRing.position.set(-4.5, 0.5, -2);
+            haloRing.rotation.x = Math.PI / 3;
+            group.add(haloRing);
+
+            scene.add(group);
+
+            // Floating Golden Dust Particles
+            const particlesGeo = new THREE.BufferGeometry();
+            const particleCount = 140;
+            const posArray = new Float32Array(particleCount * 3);
+            for (let i = 0; i < particleCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 32;
+            }
+            particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            const particlesMat = new THREE.PointsMaterial({
+                size: 0.08,
+                color: 0xD4AF37,
+                transparent: true,
+                opacity: 0.7
+            });
+            const particlesMesh = new THREE.Points(particlesGeo, particlesMat);
+            scene.add(particlesMesh);
+
+            // Interactive Mouse / Touch Parallax
+            let targetX = 0;
+            let targetY = 0;
+
+            window.addEventListener('mousemove', (e) => {
+                targetX = (e.clientX / window.innerWidth - 0.5) * 1.4;
+                targetY = (e.clientY / window.innerHeight - 0.5) * 1.4;
+            });
+
+            window.addEventListener('resize', () => {
+                if (!container) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+                pastrySculpture.rotation.y += 0.005;
+                pastrySculpture.rotation.x += 0.002;
+                haloRing.rotation.z -= 0.004;
+                particlesMesh.rotation.y += 0.001;
+
+                group.rotation.y += (targetX - group.rotation.y) * 0.04;
+                group.rotation.x += (targetY - group.rotation.x) * 0.04;
+
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        // -------------------------------------------------------------------
+        // 3. 3D TILT INTERACTION FOR HERO DISH & SIGNATURE CARDS
+        // -------------------------------------------------------------------
+        function attach3DTilt(element) {
+            if (!element) return;
+            element.addEventListener('mousemove', (e) => {
+                const rect = element.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -8;
+                const rotateY = ((x - centerX) / centerX) * 8;
+                element.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+            element.addEventListener('mouseleave', () => {
+                element.style.transform = `rotateX(0deg) rotateY(0deg)`;
+            });
+        }
+
+        // -------------------------------------------------------------------
+        // 4. NAVBAR SCROLL EFFECT & MOBILE MENU
+        // -------------------------------------------------------------------
+        const navContainer = document.getElementById('nav-container');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 40) {
+                navContainer.classList.add('bg-ovio-black/85', 'backdrop-blur-xl', 'border', 'border-ovio-champagne/25', 'shadow-2xl');
+            } else {
+                navContainer.classList.remove('bg-ovio-black/85', 'backdrop-blur-xl', 'border', 'border-ovio-champagne/25', 'shadow-2xl');
+            }
+        });
+
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // -------------------------------------------------------------------
+        // 5. RESERVATION FORM & CONFIRMATION MODAL
+        // -------------------------------------------------------------------
+        const resDateInput = document.getElementById('res-date');
+        if (resDateInput) {
+            const today = new Date().toISOString().split('T')[0];
+            resDateInput.value = today;
+            resDateInput.min = today;
+        }
+
+        const reservationForm = document.getElementById('reservation-form');
+        const reservationModal = document.getElementById('reservation-modal');
+        const ticketDetails = document.getElementById('ticket-details');
+
+        reservationForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('res-name').value;
+            const phone = document.getElementById('res-phone').value;
+            const date = document.getElementById('res-date').value;
+            const time = document.getElementById('res-time').value;
+            const guests = document.getElementById('res-guests').value;
+            const seating = document.getElementById('res-seating').value;
+
+            ticketDetails.innerHTML = `
+                <div class="flex justify-between"><span class="text-ovio-black/60">الاسم:</span><strong>${name}</strong></div>
+                <div class="flex justify-between"><span class="text-ovio-black/60">الهاتف:</span><strong dir="ltr">${phone}</strong></div>
+                <div class="flex justify-between"><span class="text-ovio-black/60">التاريخ:</span><strong>${date}</strong></div>
+                <div class="flex justify-between"><span class="text-ovio-black/60">الوقت:</span><strong>${time}</strong></div>
+                <div class="flex justify-between"><span class="text-ovio-black/60">الضيوف:</span><strong>${guests}</strong></div>
+                <div class="flex justify-between"><span class="text-ovio-black/60">الجلسة:</span><strong>${seating}</strong></div>
+            `;
+
+            reservationModal.classList.remove('hidden');
+            reservationModal.classList.add('flex');
+            reservationForm.reset();
+            if (resDateInput) resDateInput.value = new Date().toISOString().split('T')[0];
+        });
+
+        function closeReservationModal() {
+            reservationModal.classList.add('hidden');
+            reservationModal.classList.remove('flex');
+        }
+
+        // -------------------------------------------------------------------
+        // 6. GALLERY LIGHTBOX & CLIPBOARD HELPER
+        // -------------------------------------------------------------------
+        const lightboxModal = document.getElementById('lightbox-modal');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+
+        function openLightbox(src, caption) {
+            lightboxImg.src = src;
+            lightboxCaption.textContent = caption;
+            lightboxModal.classList.remove('hidden');
+            lightboxModal.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            lightboxModal.classList.add('hidden');
+            lightboxModal.classList.remove('flex');
+        }
+
+        function copyPhoneNumber() {
+            const tempInput = document.createElement('input');
+            tempInput.value = '01022231095';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            const label = document.getElementById('copy-phone-label');
+            label.textContent = 'تم نسخ الرقم بنجاح!';
+            setTimeout(() => {
+                label.textContent = 'نسخ الرقم';
+            }, 2500);
+        }
+
+        // -------------------------------------------------------------------
+        // 7. SCROLL REVEAL OBSERVER & WINDOW ONLOAD INIT
+        // -------------------------------------------------------------------
+        window.onload = function () {
+            initHero3D();
+            attach3DTilt(document.getElementById('hero-dish-card'));
+            document.querySelectorAll('.sig-tilt-card').forEach(attach3DTilt);
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        };
+    </script>
+</body>
+</html>
